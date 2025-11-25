@@ -1,19 +1,37 @@
-﻿; ==============================================
+; ==============================================
 ;   DOUBLE-PRESS CAPSLOCK TOGGLE AHK ON/OFF
+;   + TOP-LEFT INDICATOR
 ; ==============================================
 
-; Variables
 global ScriptEnabled := true
+
+; Create tiny indicator square (8x8 px)
+Gui, Indicator:New, -Caption +AlwaysOnTop +ToolWindow +Disabled +E0x20
+Gui, Indicator:Color, 00FF00
+Gui, Indicator:Show, x0 y0 w8 h8, Indicator
 
 ; Detect double press: two CAPSLOCK hits within 300ms
 ~CapsLock::
     if (A_PriorHotkey = "~CapsLock" && A_TimeSincePriorHotkey < 300) {
         ScriptEnabled := !ScriptEnabled
+
         if (ScriptEnabled) {
-            TrayTip, AHK Status, Hotkeys ENABLED, 1
+            Gui, Indicator:Color, 00FF00   ; green stays on
+            Gui, Indicator:Show
         } else {
-            TrayTip, AHK Status, Hotkeys DISABLED, 1
+            Gui, Indicator:Color, FF0000   ; red flash
+            Gui, Indicator:Show
+            SetTimer, RestoreGreen, -700
         }
+    }
+return
+
+RestoreGreen:
+    if (ScriptEnabled) {
+        Gui, Indicator:Color, 00FF00
+        Gui, Indicator:Show
+    } else {
+        Gui, Indicator:Hide
     }
 return
 
@@ -41,6 +59,5 @@ F8::Send, {Media_Next}
 
 ; Window Minimize
 F9::WinMinimize, A
-
 
 #If
